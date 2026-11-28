@@ -238,6 +238,36 @@ footer{border-top:3px dashed #f4a259}
   .pill.cat{background:#6b5510;color:#ffe9a8}
 }
 </style>
+<style>
+/* ===== v2: 囲いをなくす（2026-11-29追加）カードや箱の四角い枠を外し、区切り線と色帯だけにする ===== */
+.card{
+  border:none;border-radius:0;box-shadow:none;background:transparent;
+  padding:16px 6px 18px;
+  border-bottom:3px dotted #e8a33d;
+}
+.cards{gap:4px 28px}
+.flow-box{border:none;border-radius:0;padding:2px 4px}
+.flow > .flow-box:first-child{background:transparent}
+.flow > .flow-box:last-child{background:transparent}
+.flow-box label{
+  display:inline-block;background:#f4841f;color:#fff;
+  padding:1px 10px;border-radius:999px;font-size:11px;margin-bottom:6px;
+}
+.flow > .flow-box:last-child label{background:#22b573}
+.tl{border:none;box-shadow:none;background:transparent;padding:10px 4px}
+.step{border:none;box-shadow:none;background:transparent;padding:10px 4px}
+.next-box{border:none;background:transparent;padding:10px 4px}
+.store-note{border:none;background:transparent;padding:4px}
+.cond{border:none}
+.dates span{border:none;background:rgba(58,134,255,.12)}
+.fullimg{border:none}
+.empty{border:none;background:transparent}
+footer{border-top:3px dotted #e8a33d}
+@media (prefers-color-scheme: dark){
+  .flow > .flow-box:first-child,.flow > .flow-box:last-child{background:transparent}
+  .dates span{background:rgba(58,134,255,.22)}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
