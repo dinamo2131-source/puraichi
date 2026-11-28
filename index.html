@@ -268,6 +268,26 @@ footer{border-top:3px dotted #e8a33d}
   .dates span{background:rgba(58,134,255,.22)}
 }
 </style>
+<style>
+/* ===== v3: 上部の数字タイルの四角もなくす（2026-11-29追加）箱ではなく、色つき数字＋点線区切りの横並びにする ===== */
+.stats{display:flex;flex-wrap:wrap;gap:0;margin:18px 0 2px}
+.stats .stat{
+  background:transparent;border:none;border-radius:0;box-shadow:none;
+  padding:4px 20px 4px 0;margin-right:20px;
+  border-right:3px dotted #e8a33d;
+}
+.stats .stat:last-child{border-right:none;margin-right:0;padding-right:0}
+.stats .stat b{font-size:34px;line-height:1.05}
+.stats .stat span{color:var(--muted)}
+.stats .stat:nth-child(1) b{color:#e63946}
+.stats .stat:nth-child(2) b{color:#d96c06}
+.stats .stat:nth-child(3) b{color:#149a5f}
+.stats .stat:nth-child(4) b{color:#3a86ff}
+@media(max-width:640px){
+  .stats .stat{padding-right:14px;margin-right:14px}
+  .stats .stat b{font-size:28px}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
