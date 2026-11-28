@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>プライチ一覧</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Serif+JP:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fdf8ef; --surface:#fffdf8; --surface2:#f6ecdb; --ink:#1e211d; --muted:#6b6f66; --line:#e6dcc8;
+  --accent:#e85d1f; --accent-ink:#fff;
+  --seven:#e85d1f; --lawson:#0b7ac2; --famima:#009944; --ministop:#e8a100;
+  --warn:#c1271b; --warn-bg:#fff0ec; --ok:#0a7a42; --ok-bg:#e6f4ea;
+  --chip:#efe6d3;
+  --shadow:0 6px 24px rgba(60,40,10,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#171a17; --surface:#21251f; --surface2:#2a2e27; --ink:#f0eadb; --muted:#a8ada0; --line:#383d35; --chip:#2e332c; --warn-bg:#3a211e; --ok-bg:#1e3528; --shadow:0 6px 24px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans JP",system-ui,-apple-system,"Hiragino Sans",sans-serif;line-height:1.6}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px 56px}
+.hero{padding:28px 0 10px}
+.hero-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.date-badge{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);font-weight:700;font-size:13px;padding:7px 12px;border-radius:999px}
+.date-badge i{width:8px;height:8px;border-radius:50%;background:#ffb020;display:inline-block}
+h1{font-family:"Noto Serif JP",serif;font-weight:900;font-size:clamp(32px,6vw,52px);line-height:1.1;margin:14px 0 8px;letter-spacing:.02em}
+.lead{color:var(--muted);max-width:680px;font-size:15px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0 6px}
+@media(max-width:640px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;box-shadow:var(--shadow)}
+.stat b{font-size:26px;display:block;line-height:1;font-weight:900}
+.stat span{font-size:12px;color:var(--muted);font-weight:700}
+.today-banner{margin-top:14px;border-radius:14px;padding:14px 16px;display:none;font-weight:700;font-size:14px}
+.today-banner.show{display:block}
+.today-banner.redeem{background:var(--ok-bg);border:1px solid var(--ok);color:var(--ink)}
+.today-banner.issue{background:#fff4d6;border:1px solid #d9a400;color:var(--ink)}
+@media(prefers-color-scheme:dark){.today-banner.issue{background:#332b12}}
+
+/* filter bar */
+.filterbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%, transparent);backdrop-filter:blur(10px);padding:14px 0 10px;border-bottom:1px solid var(--line);margin-top:18px}
+.filter-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.filter-row:last-child{margin-bottom:0}
+.flabel{font-size:12px;font-weight:900;color:var(--muted);width:52px;flex-shrink:0}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 13px;border-radius:999px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
+.searchbox{flex:1;min-width:180px;display:flex;gap:8px}
+.searchbox input{flex:1;padding:10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:14px;font-family:inherit}
+.countline{font-size:13px;color:var(--muted);font-weight:700}
+.filter-groups{display:block}
+.filter-toggle{display:none}
+.filter-toggle-active{font-weight:700;opacity:.92}
+.filter-toggle-chev{display:inline-block;transition:transform .18s ease;font-size:12px;line-height:1}
+@media (prefers-reduced-motion: reduce){.filter-toggle-chev{transition:none}}
+/* ---- スマホだけ：固定バーを細くする（PCの見た目は変えない） ---- */
+@media(max-width:720px){
+  .wrap{padding:0 14px 40px}
+  .hero{padding:18px 0 4px}
+  h1{margin:10px 0 6px}
+  .stats{gap:8px;margin:14px 0 4px}
+  .stat{padding:10px 12px 9px}
+  .stat b{font-size:22px}
+  .timeline{margin:12px 0 2px;gap:8px}
+  .tl{padding:10px 12px}
+  section{margin-top:22px}
+  /* 固定バーは「検索＋絞り込みボタン」の1段だけにする */
+  .filterbar{display:flex;flex-direction:column;padding:8px 0 8px;margin-top:12px}
+  .filter-search-row{order:-1;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:0}
+  .filter-search-row .searchbox{flex:1 1 0;min-width:0}
+  .filter-search-row .searchbox input{padding:9px 12px;font-size:16px;min-width:0}
+  .filter-search-row .countline{flex:1 0 100%;font-size:11.5px;line-height:1.3}
+  .filter-toggle{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;border:1px solid var(--ink);background:var(--ink);color:var(--bg);padding:9px 12px;border-radius:999px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}
+  .filter-toggle.has-active{background:var(--accent);border-color:var(--accent);color:#fff}
+  .filterbar.is-open .filter-toggle-chev{transform:rotate(180deg)}
+  /* カテゴリ／お店は開いたときだけ、バーの下に表示 */
+  .filter-groups{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+  .filterbar.is-open .filter-groups{display:block}
+  .filter-groups .filter-row{margin-bottom:8px}
+  .filter-groups .filter-row:last-child{margin-bottom:2px}
+  .flabel{width:44px;font-size:11px}
+  .chip{padding:6px 11px;font-size:12.5px}
+}
+
+/* timeline */
+.timeline{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 4px}
+@media(max-width:640px){.timeline{grid-template-columns:1fr}}
+.tl{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tl h3{margin:0 0 8px;font-size:13px}
+.tl ul{margin:0;padding-left:18px;font-size:13px;color:var(--muted)}
+.tl li{margin:4px 0}
+.tl li b{color:var(--ink)}
+
+/* sections */
+section{margin-top:30px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:6px}
+.sec-head h2{font-family:"Noto Serif JP",serif;font-size:24px;margin:0}
+.sec-head p{margin:0;color:var(--muted);font-size:13px;font-weight:700}
+.store-block{margin-top:20px}
+.store-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.store-dot{width:14px;height:14px;border-radius:4px;flex-shrink:0}
+.store-head h3{margin:0;font-size:18px}
+.store-head .cnt{font-size:12px;background:var(--chip);padding:3px 9px;border-radius:999px;font-weight:800}
+.store-head a{margin-left:auto;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:700px){.cards{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}
+.card-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{font-size:11px;font-weight:900;padding:4px 9px;border-radius:999px;letter-spacing:.02em}
+.pill.cat{background:var(--chip)}
+.pill.warn{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn)}
+.pill.soon{background:#fff1c9;color:#7a5200;border:1px solid #d9a400}
+@media(prefers-color-scheme:dark){.pill.soon{background:#332b12;color:#ffd66b}}
+.pill.redeeming{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok)}
+.pill.famipay{background:#009944;color:#fff;border:1px solid #007a36}
+.pill.receipt{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+.cond{font-size:12px;line-height:1.55;background:#eef7f0;border:1px solid #bfe3cc;border-radius:8px;padding:8px 10px}
+@media(prefers-color-scheme:dark){.cond{background:#1e3528;border-color:#2f5b40}}
+.store-note{font-size:12.5px;color:var(--muted);margin:0 0 10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.store-note b{color:var(--ink)}
+.flow{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch}
+@media(max-width:480px){.flow{grid-template-columns:1fr}.arrow{transform:rotate(90deg);justify-self:center}}
+.flow-box{background:var(--surface2);border-radius:10px;padding:10px 12px}
+.flow-box label{font-size:11px;font-weight:900;color:var(--muted);display:block;margin-bottom:4px}
+.flow-box div{font-size:14px;font-weight:700;line-height:1.5}
+.pimg{display:block;width:100%;height:72px;object-fit:contain;background:#fff;border-radius:8px;padding:4px;margin-bottom:6px}
+.fullimg{display:block;width:64%;max-width:300px;height:auto;border-radius:10px;background:#fff;border:1px solid var(--line);margin:0 auto}
+@media(max-width:640px){.fullimg{width:72%;max-width:280px}}
+.prev-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:640px){.prev-grid{grid-template-columns:1fr}}
+.prev-item{background:var(--surface2);border-radius:10px;padding:10px;font-size:13px;line-height:1.55}
+.prev-item img{display:block;width:64%;max-width:260px;height:auto;border-radius:8px;background:#fff;margin:0 auto 8px}
+@media(max-width:640px){.prev-item img{width:72%;max-width:280px}}
+.arrow{align-self:center;font-weight:900;color:var(--accent);font-size:18px}
+.dates{display:flex;flex-wrap:wrap;gap:8px;font-size:12.5px}
+.dates span{background:var(--bg);border:1px solid var(--line);padding:6px 10px;border-radius:8px;font-weight:700}
+.dates span b{color:var(--muted);font-weight:900;margin-right:4px}
+.note{font-size:12px;color:var(--muted)}
+.empty{display:none;background:var(--surface);border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center;color:var(--muted);font-weight:700;font-size:14px}
+.empty.show{display:block}
+
+/* howto */
+.howto{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+@media(max-width:700px){.howto{grid-template-columns:1fr}}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.step-num{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:900;margin-bottom:8px}
+.step h4{margin:0 0 6px;font-size:15px}.step p{margin:0;font-size:13px;color:var(--muted)}
+.next-box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px}
+.next-box h3{margin:0 0 8px}
+.next-box ul{margin:8px 0;padding-left:20px;font-size:14px}
+footer{margin-top:36px;border-top:1px solid var(--line);padding-top:16px;font-size:12.5px;color:var(--muted)}
+footer ul{padding-left:18px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-top">
+      <span class="date-badge"><i></i> 2026年11月26日（木）時点</span>
+      <span style="font-size:13px;font-weight:700;color:var(--muted)">対象：セブン／ローソン／ファミマ／ミニストップ</span>
+    </div>
+    <h1>プライチ一覧</h1>
+    <p class="lead">1個買うと1個無料クーポンがもらえる「プライチ」。今買えるものと、クーポンを持っていたら今引き換えられるものを、店ごとに分けて置いておくページです。</p>
+    <div class="stats" id="stats"></div>
+    <div class="today-banner" id="todayBanner" role="status"></div>
+  </header>
+
+  <div class="timeline" aria-label="今週の節目">
+    <div class="tl"><h3>⏳ 発券が終わる日</h3><ul>
+      <li><b>11/30（月）</b> 今週分 12組（セブン1／ローソン3／ファミマ2／ミニストップ4）＋ファミペイ限定2組</li>
+      <li><b>12/2（水）</b> セブン新着5組（11/26開始）</li>
+      <li><b>12/7（月）</b> ファミマ 温かい麺（発券 11/24〜12/7）</li>
+    </ul></div>
+    <div class="tl"><h3>🎫 引換が始まる日</h3><ul>
+      <li><b>11/26（木）〜</b> セブンの7組（11/19発券分）の<b>引換スタート</b>（12/9まで）</li>
+      <li><b>12/1（火）〜</b> 今週分（11/24開始）の引換スタート</li>
+      <li><b>12/3（木）〜</b> セブン新着5組の引換スタート（12/16まで）</li>
+      <li>先週分（ファミマ12組・ローソン3組など）の引換は <b>11/30（月）</b>までが中心</li>
+    </ul></div>
+  </div>
+
+  <div class="filterbar" id="filterbar">
+    <div class="filter-groups" id="filterGroups">
+      <div class="filter-row"><span class="flabel">カテゴリ</span><div id="catFilters" role="group" aria-label="カテゴリで絞り込む"></div></div>
+      <div class="filter-row"><span class="flabel">お店</span><div id="storeFilters" role="group" aria-label="店で絞り込む"></div></div>
+    </div>
+    <div class="filter-row filter-search-row"><div class="searchbox"><input id="search" type="search" placeholder="商品名で検索（例：ラ王、ザバス）" aria-label="商品名で検索"></div><button type="button" class="filter-toggle" id="filterToggle" aria-expanded="false" aria-controls="filterGroups"><span>絞り込み</span><span class="filter-toggle-active" id="filterActive"></span><span class="filter-toggle-chev" aria-hidden="true">▾</span></button><span class="countline" id="countLine"></span></div>
+  </div>
+
+  <main>
+    <section id="sec-issue">
+      <div class="sec-head"><h2>今週の発券分 ― いま買うとクーポンがもらえる</h2><p id="issueCount"></p></div>
+      <p style="font-size:13px;color:var(--muted);margin:8px 0 0">今週分（発券 11/24〜11/30）の13組（ファミペイ限定2組を含みます）と、セブンの新着5組（発券 11/26〜12/2）です。買ったその場でもう1個もらえるわけではありません。レシート（またはアプリ）に無料クーポンが出て、引換期間に使います。</p>
+      <div id="issueList"></div>
+      <div class="empty" id="issueEmpty">今週の発券分に、条件に合う商品はありません。</div>
+    </section>
+
+    <section id="sec-redeem">
+      <div class="sec-head"><h2>発券終了・引換中 ― クーポンを持っていたら今もらえる</h2><p id="redeemCount"></p></div>
+      <p style="font-size:13px;color:var(--muted);margin:8px 0 0">先週分（11/17〜11/23発券・16組）は発券が終わり、11/24 から引換が始まりました（ファミマ分は 11/30 まで）。セブンの 11/19〜11/25 発券分（7組）は 11/26 から 12/9 まで、セブンの 11/12〜11/18 発券分（4組）は 12/2 まで、セブンのバブ分は 12/3 まで引換中です。セブンの 11/5〜11/11 発券分（7組）の引換は 11/25 で終わりました。新しく買ってもクーポンは出ません。手元のレシートクーポンの期限を確認してください。</p>
+      <div id="redeemList"></div>
+      <div class="empty" id="redeemEmpty">引換中のものに、条件に合う商品はありません。</div>
+    </section>
+
+    <section>
+      <div class="sec-head"><h2>プライチの使い方</h2><p>3ステップ</p></div>
+      <div class="howto">
+        <div class="step"><div class="step-num">1</div><h4>発券期間に対象商品を買う</h4><p>レシートに無料クーポンが印字されます。レシートは捨てずに取っておいてください。ファミマにはアプリにクーポンが届く分もあり、その場合は会計時にファミペイのバーコード提示が必要です（支払い方法は自由です）。各カードのバッジで確認してください。</p></div>
+        <div class="step"><div class="step-num">2</div><h4>引換期間を待つ</h4><p>買った日には引き換えられません。引換は翌週から始まることがほとんどです。このページの「引換」日付を確認してください。</p></div>
+        <div class="step"><div class="step-num">3</div><h4>クーポンと商品を一緒にレジへ</h4><p>引換対象商品とクーポンを一緒にレジに持っていきます。セブンでは無人レジ（セルフレジ）でプライチクーポンは使えません。</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><b>ご注意</b></p>
+    <ul>
+      <li>店舗により取り扱いがない場合があります。価格は店舗・地域で異なる場合があるため、このページでは載せていません。</li>
+      <li>今週分・継続分の画像は、ke-ma.netやtokaikensyo.comに掲載されているプライチ公式の案内画像です（買うものともらえるものが1枚にまとまっています）。引換中の前週分など公式画像が確認できなかったものは、従来の商品写真を使っています。味・サイズ・パッケージが実際の対象商品と異なる場合があります。</li>
+      <li>クーポンの実際の期限は、レシートやアプリの表示が正です。期間を過ぎると使えません。</li>
+      <li>対象はセブン‐イレブン、ローソン、ファミリーマート、ミニストップの4チェーンです。ローソンストア100、デイリーヤマザキは対象外にしています。</li>
+      <li>「日用品」カテゴリは、引換中のセブンの「花王 バブ メディキュア」1組だけです。</li>
+    </ul>
+    <p>出典（2026年11月26日確認）：<a href="https://ke-ma.net/99462/" target="_blank" rel="noopener">ke-ma.net 今週分（11/24〜11/30）（2026年11月24日確認）</a> ／ <a href="https://tokaikensyo.com/sweepstakes/tieup/convenience/" target="_blank" rel="noopener">tokaikensyo.com コンビニプライチまとめ</a> ／ <a href="https://www.sej.co.jp/cmp/plaichi.html" target="_blank" rel="noopener">セブン‐イレブン公式 プライチ</a> ／ <a href="https://puchipurabu.com/muryou-thisweek/" target="_blank" rel="noopener">ぷちぷら部 今週の無料引換券まとめ</a> ／ <a href="https://puchipurabu.com/famima-muryou/" target="_blank" rel="noopener">ファミマ分まとめ</a> ／ <a href="https://puchipurabu.com/ministop-muryou/" target="_blank" rel="noopener">ミニストップ分まとめ</a> ／ <a href="https://www.family.co.jp/campaign/spot/famipay_1buy1.html" target="_blank" rel="noopener">ファミリーマート公式 ファミペイ限定プライチ</a></p>
+  </footer>
+</div>
+
+<script>
+var STORES = {
+  seven:{name:"セブン‐イレブン", color:"#e85d1f", url:"https://www.sej.co.jp/cmp/plaichi.html"},
+  lawson:{name:"ローソン", color:"#0b7ac2", url:"https://puchipurabu.com/muryou-thisweek/"},
+  famima:{name:"ファミリーマート", color:"#009944", url:"https://puchipurabu.com/famima-muryou/"},
+  ministop:{name:"ミニストップ", color:"#c98a00", url:"https://puchipurabu.com/ministop-muryou/"}
+};
+var CATS = ["すべて","飲料","食品・麺","お菓子","ヨーグルト・アイス","日用品"];
+
+// type: issue = 発券中, redeem = 発券終了・引換中
+// via: receipt = レシート券, app = ファミペイ（アプリ配信）
+var COND_RECEIPT_FAMIMA = "クーポンはレシートに印字されます。ファミペイの提示・払いは不要です。紙券は引換初日の午前7時から使えます。";
+var COND_APP_FAMIMA = "会計時にファミペイのバーコードをスキャンして購入してください。決済方法の指定はなく、ファミペイ払いでなくても対象です。クーポンはアプリに配信され、反映まで約6時間かかる場合があります（1個につき1枚）。";
+var DATA = [
+ // ---- 引換中：11/10-11/16 発券（発券終了） ----
+ {store:"seven",type:"redeem",cat:"飲料",buy:"キリン 午後の紅茶 ティーラテ エスプレッソ",get:"キリン 午後の紅茶 フルーツアイスティー ／ おいしい無糖 アイスティー ／ おいしい無糖 香るレモン（いずれか1本、※ホットは対象外）",issueStart:"2026-11-10",issueEnd:"2026-11-16",redeemStart:"2026-11-17",redeemEnd:"2026-11-30",imgFull:"kema/seven_gogotea"},
+ {store:"lawson",type:"redeem",cat:"飲料",buy:"大塚食品 マッチ ／ チェリオ ライフガード（各500ml、いずれか1本）",get:"大塚食品 マッチ ／ チェリオ ライフガード（各500ml、いずれか1本）",issueStart:"2026-11-10",issueEnd:"2026-11-16",redeemStart:"2026-11-17",redeemEnd:"2026-11-30",cond:"お持ち帰り限定です。",imgFull:"kema/lawson_match"},
+ {store:"lawson",type:"redeem",cat:"飲料",buy:"伊藤園 エビアン 330ml",get:"伊藤園 エビアン 750ml",issueStart:"2026-11-10",issueEnd:"2026-11-16",redeemStart:"2026-11-17",redeemEnd:"2026-11-30",cond:"お持ち帰り限定です。",imgFull:"kema/lawson_evian"},
+ {store:"ministop",type:"redeem",cat:"飲料",buy:"サントリー 伊右衛門 濃い味 600ml",get:"サントリー 伊右衛門 濃い焙じ 600ml",issueStart:"2026-11-10",issueEnd:"2026-11-16",redeemStart:"2026-11-17",redeemEnd:"2026-11-30",imgFull:"kema/ministop_iyemon"},
+ // ---- 引換中：セブン 11/5-11/11 発券（発券終了） ----
+ {store:"seven",type:"redeem",cat:"飲料",buy:"1日分のビタミンゼリー グレープフルーツ味 ／ 1日分のビタミン グレープフルーツ 120ml（いずれか1つ）",get:"C1000 ビタミンレモン 140ml",issueStart:"2026-11-05",issueEnd:"2026-11-11",redeemStart:"2026-11-12",redeemEnd:"2026-11-25",imgFull:"kema/seven_vit"},
+ {store:"seven",type:"redeem",cat:"お菓子",buy:"クロレッツXP オリジナルミント ／ シャープミント ／ リカルデント グレープミント（いずれか1個）",get:"クロレッツXP ソーダ ／ クリアミント（いずれか1個）",issueStart:"2026-11-05",issueEnd:"2026-11-11",redeemStart:"2026-11-12",redeemEnd:"2026-11-25",imgFull:"kema/seven_chlorets"},
+ {store:"seven",type:"redeem",cat:"お菓子",buy:"ロッテ カジッテ ミカン＆レモン ／ グレープ＆マスカット（いずれか1個）",get:"ブルボン しゃりもにグミ 和梨味 ／ グレープ味（いずれか1個）",issueStart:"2026-11-05",issueEnd:"2026-11-11",redeemStart:"2026-11-12",redeemEnd:"2026-11-25",imgFull:"kema/seven_kajitte"},
+ {store:"seven",type:"redeem",cat:"お菓子",buy:"森永 ハイチュウミニ 小袋",get:"森永 ハイチュウ プレミアム 巨峰 ／ すッパイチュウ プレミアムレモン ／ 生ラムネ玉（いずれか1個）",issueStart:"2026-11-05",issueEnd:"2026-11-11",redeemStart:"2026-11-12",redeemEnd:"2026-11-25",imgFull:"kema/seven_hichew"},
+ {store:"seven",type:"redeem",cat:"食品・麺",buy:"日清ラ王 袋麺 3食パック（醤油／味噌／柚子しお／担々麺／豚骨醤油／塩とんこつ、いずれか1個）",get:"日清ラ王 袋麺（同6種のいずれか1個）",issueStart:"2026-11-05",issueEnd:"2026-11-11",redeemStart:"2026-11-12",redeemEnd:"2026-11-25",imgFull:"kema/seven_raoh"},
+ {store:"seven",type:"redeem",cat:"食品・麺",buy:"農心 ノグリ旨辛焼きちゃんぽん カップ",get:"農心 ノグリラーメン 袋",issueStart:"2026-11-05",issueEnd:"2026-11-11",redeemStart:"2026-11-12",redeemEnd:"2026-11-25",imgFull:"kema/seven_noguri"},
+ {store:"seven",type:"redeem",cat:"ヨーグルト・アイス",buy:"セブンプレミアム のむヨーグルトアロエ 190g ／ 森永 ビヒダスヨーグルト ざく盛りフルーツ（いずれか1つ）",get:"森永 ビヒダスプレーンヨーグルト 加糖 ／ トリプルヨーグルトドリンク 砂糖不使用 ／ ビヒダスヨーグルト便通改善ドリンク ／ リプトン レモンティー（いずれか1個）",issueStart:"2026-11-05",issueEnd:"2026-11-11",redeemStart:"2026-11-12",redeemEnd:"2026-11-25",imgFull:"kema/seven_bihidas"},
+ // ---- 引換中：セブン 11/12-11/18 発券（発券終了・11/19から引換） ----
+ {store:"seven",type:"redeem",cat:"飲料",buy:"明治 おいしいミルク ／ おいしいミルク 紅茶（いずれか1本）",get:"明治 おいしいミルク ／ おいしいミルク 紅茶（同じ2種のいずれか1本）",issueStart:"2026-11-12",issueEnd:"2026-11-18",redeemStart:"2026-11-19",redeemEnd:"2026-12-02",imgFull:"kema/seven_milk"},
+ {store:"seven",type:"redeem",cat:"飲料",buy:"グリコ カフェオーレ オリジナル ／ カフェオーレ 甘さすっきり（いずれか1本）",get:"グリコ カフェオーレ オリジナル ／ カフェオーレ 甘さすっきり（同じ2種のいずれか1本）",issueStart:"2026-11-12",issueEnd:"2026-11-18",redeemStart:"2026-11-19",redeemEnd:"2026-12-02",imgFull:"kema/seven_cafeore"},
+ {store:"seven",type:"redeem",cat:"お菓子",buy:"カルビー ポテトチップス のりしおW ／ しあわせバターW（いずれか1個）",get:"マイクポップコーン バターしょうゆ味 ／ ドリトス メキシカン・タコス味（いずれか1つ）",issueStart:"2026-11-12",issueEnd:"2026-11-18",redeemStart:"2026-11-19",redeemEnd:"2026-12-02",imgFull:"kema/seven_potato"},
+ {store:"seven",type:"redeem",cat:"お菓子",buy:"ロッテ ガーナ ミルクチョコレート ／ ホワイト ／ ブラック（いずれか1個）",get:"ロッテ ガーナ ミルクチョコレート ／ ガーナ ブラック（いずれか1つ）",issueStart:"2026-11-12",issueEnd:"2026-11-18",redeemStart:"2026-11-19",redeemEnd:"2026-12-02",imgFull:"kema/seven_ghana_new"},
+ // ---- 引換中：セブン 11/13-11/19 発券（発券終了・11/20から引換） ----
+ {store:"seven",type:"redeem",cat:"日用品",buy:"花王 バブ メディキュア サンダルウッドの香り ／ 柑橘の香り（いずれか1個）",get:"花王 バブ メディキュア サンダルウッドの香り ／ 柑橘の香り（同じ2種のいずれか1個）",issueStart:"2026-11-13",issueEnd:"2026-11-19",redeemStart:"2026-11-20",redeemEnd:"2026-12-03",imgFull:"kema/seven_bab"},
+ // ---- 引換中：セブン 11/17 開始分（11/24から引換） ----
+ {store:"seven",type:"redeem",cat:"飲料",buy:"セブンプレミアム 白桃烏龍茶",get:"セブンプレミアム 白桃烏龍茶（同じもの）",issueStart:"2026-11-17",issueEnd:"2026-11-23",redeemStart:"2026-11-24",redeemEnd:"2026-12-07",imgFull:"kema/seven_hakuto"},
+ // ---- 引換中：セブン 11/19-11/25 発券（発券終了・11/26から引換） ----
+ {store:"seven",type:"redeem",cat:"ヨーグルト・アイス",buy:"グリコ BifiXヨーグルトα やさしい甘さ ／ BifiXヨーグルトα ドリンクタイプ やさしい甘さ（いずれか1つ）",get:"BifiXヨーグルトα やさしい甘さ ／ BifiXヨーグルトα ドリンクタイプ やさしい甘さ ／ アーモンド効果 200ml ／ アーモンド効果 砂糖不使用 200ml ／ アーモンド効果 3種のナッツ 200ml（いずれか1個）",issueStart:"2026-11-19",issueEnd:"2026-11-25",redeemStart:"2026-11-26",redeemEnd:"2026-12-09",imgFull:"kema/seven_bifix"},
+ {store:"seven",type:"redeem",cat:"ヨーグルト・アイス",buy:"日清ヨーク ピルクル ミラクルケア 65ml ／ 日清ヨーク ピルクル 免疫スタイル 65ml（いずれか1本）",get:"日清ヨーク ピルクル400 455ml ／ ピルクル ミラクルケア 65ml ／ ピルクル 免疫スタイル 65ml（いずれか1本）",issueStart:"2026-11-19",issueEnd:"2026-11-25",redeemStart:"2026-11-26",redeemEnd:"2026-12-09",imgFull:"kema/seven_pirukuru"},
+ {store:"seven",type:"redeem",cat:"お菓子",buy:"グリコ リベラ ミルク ／ グリコ リベラ ビター（いずれか1個）",get:"グリコ ビスコ ／ グリコ ビスコ 発酵バター（いずれか1個）",issueStart:"2026-11-19",issueEnd:"2026-11-25",redeemStart:"2026-11-26",redeemEnd:"2026-12-09",imgFull:"kema/seven_libera"},
+ {store:"seven",type:"redeem",cat:"お菓子",buy:"明治 ザバスプロテインバー チョコレート ／ ザバスプロテインバー ロイヤルミルクティー ／ ザバス ソイプロテインバー ビターチョコ ／ ザバスプロテインバー ミルクチョコレート（いずれか1個）",get:"ザバスミルクプロテイン ココア風味 200ml ／ バナナ 200ml ／ ビターショコラ 200ml（いずれか1本）",issueStart:"2026-11-19",issueEnd:"2026-11-25",redeemStart:"2026-11-26",redeemEnd:"2026-12-09",imgFull:"kema/seven_savas"},
+ {store:"seven",type:"redeem",cat:"お菓子",buy:"味覚糖 忍者めし巨峰 ／ 味覚糖 激シゲキックス 極刺激ソーダ（いずれか1個）",get:"味覚糖 忍者めし鋼 グレープ味 ／ 味覚糖 忍者めし鋼 金剛石 ピーチ味（いずれか1個）",issueStart:"2026-11-19",issueEnd:"2026-11-25",redeemStart:"2026-11-26",redeemEnd:"2026-12-09",imgFull:"kema/seven_ninjameshi"},
+ {store:"seven",type:"redeem",cat:"飲料",buy:"ヘパリーゼW ハイパー 100ml ／ ヘパリーゼ 胃腸ドリンク 50mL（いずれか1本）",get:"セブンプレミアム むぎ茶 600ml ／ セブンプレミアム ルイボスティー 600ml ／ セブンプレミアム ジャスミン茶 600ml（いずれか1本）",issueStart:"2026-11-19",issueEnd:"2026-11-25",redeemStart:"2026-11-26",redeemEnd:"2026-12-09",imgFull:"kema/seven_hepalyse"},
+ {store:"seven",type:"redeem",cat:"お菓子",buy:"ロッテ プレミアムガーナ 濃厚ショコラ ／ ロッテ プレミアムガーナ ナッツショコラ ／ ロッテ クランキー ポップジョイ やみつきラスク（いずれか1個）",get:"ロッテ クランキー ポップジョイ ／ クランキー ポップジョイ ストロベリー ／ クランキー ポップジョイ クッキー＆クリーム（いずれか1個）",issueStart:"2026-11-19",issueEnd:"2026-11-25",redeemStart:"2026-11-26",redeemEnd:"2026-12-09",imgFull:"kema/seven_ghana_premium"},
+ // ---- 発券中：セブン 11/26-12/2 新着5組 ----
+ {store:"seven",type:"issue",cat:"食品・麺",buy:"セブンプレミアム ゴールド 飯田商店 わんたん入り しょうゆらぁ麺 ／ マルちゃん正麺 カップ韓国風 海鮮ちゃんぽん（いずれか1個）",get:"ミニワンタン しょうゆ ／ ミニワンタン 担担スープ ／ ミニワンタン 琉球そば味（いずれか1個）",issueStart:"2026-11-26",issueEnd:"2026-12-02",redeemStart:"2026-12-03",redeemEnd:"2026-12-16",imgFull:"kema/seven_1126_01"},
+ {store:"seven",type:"issue",cat:"飲料",buy:"C1000 ビタミンレモン 140ml（1本）",get:"C1000 ビタミンレモン コラーゲン ／ C1000 ビタミン クエン酸（いずれか1本）",issueStart:"2026-11-26",issueEnd:"2026-12-02",redeemStart:"2026-12-03",redeemEnd:"2026-12-16",imgFull:"kema/seven_1126_02"},
+ {store:"seven",type:"issue",cat:"ヨーグルト・アイス",buy:"グリコ アイスの実 アサイーミックス（1個）",get:"グリコ アイスの実 ぶどうマスカット（1個）",issueStart:"2026-11-26",issueEnd:"2026-12-02",redeemStart:"2026-12-03",redeemEnd:"2026-12-16",imgFull:"kema/seven_1126_03"},
+ {store:"seven",type:"issue",cat:"お菓子",buy:"明治 きのこの山 ポケットパック ／ 明治 たけのこの里 ポケットパック（いずれか1個）",get:"明治 きのこの山 ポケットパック ／ 明治 たけのこの里 ポケットパック ／ 明治 たけのこの里 みんなのブラック ポケットパック（いずれか1個）",issueStart:"2026-11-26",issueEnd:"2026-12-02",redeemStart:"2026-12-03",redeemEnd:"2026-12-16",imgFull:"kema/seven_1126_04"},
+ {store:"seven",type:"issue",cat:"飲料",buy:"ソルマック5 50mL ／ チオビタ・ドリンク 100mL（いずれか1本）",get:"チオビタ・ドリンク 100mL（1本）",issueStart:"2026-11-26",issueEnd:"2026-12-02",redeemStart:"2026-12-03",redeemEnd:"2026-12-16",imgFull:"kema/seven_1126_05"},
+ // ---- 発券中：今週分 11/24-11/30 ----
+ {store:"seven",type:"issue",cat:"飲料",buy:"コカ・コーラ ジョージア ブラック ／ ジョージア カフェラテ（いずれか1本）",get:"コカ・コーラ ジョージア ブラック ／ ジョージア カフェラテ（同じ2種のいずれか1本、※ホットは対象外）",issueStart:"2026-11-24",issueEnd:"2026-11-30",redeemStart:"2026-12-01",redeemEnd:"2026-12-14",imgFull:"kema/seven_georgia_1124"},
+ {store:"lawson",type:"issue",cat:"お菓子",buy:"ロッテ ガーナブラック 50g ／ ガーナホワイト 45g（いずれか1個）",get:"ロッテ マカダミアチョコレート ポップジョイ カラメリゼ 34g ／ アーモンドチョコレート カリッと香ばしアーモンド ポップジョイ 43g（いずれか1個）",issueStart:"2026-11-24",issueEnd:"2026-11-30",redeemStart:"2026-12-01",redeemEnd:"2026-12-07",cond:"お持ち帰り限定です。",imgFull:"kema/lawson_ghana_1124"},
+ {store:"lawson",type:"issue",cat:"飲料",buy:"サントリー 特水 600ml ／ GREEN DA・KA・RA 600ml（いずれか1本）",get:"サントリー 天然水 きりっと果実 ピンクグレープフルーツ＆マスカット 600ml",issueStart:"2026-11-24",issueEnd:"2026-11-30",redeemStart:"2026-12-01",redeemEnd:"2026-12-14",cond:"お持ち帰り限定です。",imgFull:"kema/lawson_tokusui"},
+ {store:"lawson",type:"issue",cat:"飲料",buy:"UCC ブラック無糖 185g ／ TOTONOU BLACK無糖 500ml（いずれか1本）",get:"UCC 職人の珈琲 無糖PET 900ml",issueStart:"2026-11-24",issueEnd:"2026-11-30",redeemStart:"2026-12-01",redeemEnd:"2026-12-14",cond:"お持ち帰り限定です。",imgFull:"kema/lawson_ucc"},
+ {store:"famima",type:"issue",cat:"食品・麺",via:"receipt",buy:"温かい麺（そば・うどん・ラーメン）どれでも1品",get:"コカ・コーラ 綾鷹 濃い緑茶 650ml",issueStart:"2026-11-24",issueEnd:"2026-12-07",redeemStart:"2026-11-24",redeemEnd:"2026-12-14",cond:COND_RECEIPT_FAMIMA,imgFull:"kema/famima_men_ayataka"},
+ {store:"famima",type:"issue",cat:"飲料",via:"receipt",buy:"アサヒ ウィルキンソン タンサン レモン ／ タンサン（各580ml、ファミマ限定、いずれか1個）",get:"ウィルキンソン タンサン エクストラ ピンクグレープフルーツ ／ グレープ（各490ml、いずれか1個）",issueStart:"2026-11-24",issueEnd:"2026-11-30",redeemStart:"2026-12-01",redeemEnd:"2026-12-07",cond:COND_RECEIPT_FAMIMA,imgFull:"kema/famima_wilkinson_1124"},
+ {store:"famima",type:"issue",cat:"ヨーグルト・アイス",via:"receipt",buy:"明治 プロビオヨーグルトR-1 The GREEK 加糖プレーン 112g",get:"明治 プロビオヨーグルトR-1 ドリンクタイプ ／ R-1 ドリンクタイプ 低糖・低カロリー ／ R-1 ／ LG21（各112g、いずれか1個）",issueStart:"2026-11-24",issueEnd:"2026-11-30",redeemStart:"2026-12-01",redeemEnd:"2026-12-07",cond:COND_RECEIPT_FAMIMA+" ※沖縄県では実施していません。",imgFull:"kema/famima_r1_1124"},
+ {store:"famima",type:"issue",cat:"お菓子",via:"app",buy:"ロッテ のど飴（カリンのど飴 ／ はちみつカリンのど飴 ／ フルーツのど飴、いずれか1個）",get:"ロッテ のど飴（同じ3種のいずれか1個）",issueStart:"2026-11-24",issueEnd:"2026-11-30",redeemStart:"2026-12-01",redeemEnd:"2026-12-07",cond:COND_APP_FAMIMA,imgFull:"kema/famipay_nodoame"},
+ {store:"famima",type:"issue",cat:"お菓子",via:"app",buy:"ノーベル ペタグーグミ グレープ ／ ソーダ（いずれか1個）",get:"ノーベル ソルベットグミ 白桃味 ／ シャインマスカット味（いずれか1個）",issueStart:"2026-11-24",issueEnd:"2026-11-30",redeemStart:"2026-12-01",redeemEnd:"2026-12-07",cond:COND_APP_FAMIMA,imgFull:"kema/famipay_petagoo"},
+ {store:"ministop",type:"issue",cat:"お菓子",buy:"ロッテ アーモンドチョコレート（86g）／ アーモンドチョコレート＜クリスプ＞（80g）／ マカダミアチョコレート（9粒）（いずれか1つ）",get:"ロッテ クランキーポップジョイ（48g）／ クランキーポップジョイ＜ストロベリー＞（32g）／ クランキーポップジョイ＜クッキー＆クリーム＞（37g）（いずれか1つ）",issueStart:"2026-11-24",issueEnd:"2026-11-30",redeemStart:"2026-12-01",redeemEnd:"2026-12-14",imgFull:"kema/ministop_almond_1124"},
+ {store:"ministop",type:"issue",cat:"飲料",buy:"アサヒ飲料 ウィルキンソンタンサン クラフトグレープ ／ オレンジ＆カシス（各500ml、いずれか1つ）",get:"アサヒ飲料 ウィルキンソンタンサン エクストラ（490ml）",issueStart:"2026-11-24",issueEnd:"2026-11-30",redeemStart:"2026-12-01",redeemEnd:"2026-12-14",imgFull:"kema/ministop_wilkinson_1124"},
+ {store:"ministop",type:"issue",cat:"飲料",buy:"明治 おいしいミルクコーヒー ／ おいしいミルク紅茶（各450ml、いずれか1つ）",get:"明治 おいしいミルクコーヒー ／ おいしいミルク紅茶（各200ml、いずれか1つ）",issueStart:"2026-11-24",issueEnd:"2026-11-30",redeemStart:"2026-11-24",redeemEnd:"2026-12-07",imgFull:"kema/ministop_milk_1124"},
+ {store:"ministop",type:"issue",cat:"ヨーグルト・アイス",buy:"森永乳業 Variche チョコ＆バニラ ／ チョコ＆ミント（いずれか1つ）",get:"森永乳業 MOWバニラ",issueStart:"2026-11-24",issueEnd:"2026-11-30",redeemStart:"2026-11-24",redeemEnd:"2026-12-07",imgFull:"kema/ministop_variche_1124"},
+ // ---- 引換中：先週分 11/17-11/23 発券（11/24から引換） ----
+ {store:"lawson",type:"redeem",cat:"飲料",buy:"アサヒ green cola 500ml ／ おいしい水 天然水 シンプルecoラベル 600ml（いずれか1本）",get:"アサヒ ウィルキンソン ドライジンジャエール アップル 500ml 無料券",issueStart:"2026-11-17",issueEnd:"2026-11-23",redeemStart:"2026-11-24",redeemEnd:"2026-12-07",cond:"お持ち帰り限定です。",imgFull:"kema/lawson_greencola"},
+ {store:"lawson",type:"redeem",cat:"ヨーグルト・アイス",buy:"明治 プロビオヨーグルトR-1 ドリンクタイプ The GOLD ／ ドリンクタイプ The GOLD 低糖・低カロリー ／ The GOLD ／ The GREEK 加糖プレーン ／ The GREEK ブルーベリーミックス（各112g、いずれか1個）",get:"明治 プロビオヨーグルトR-1 ドリンクタイプ ／ ドリンクタイプ 低糖・低カロリー ／ プロビオヨーグルトR-1（各112g、いずれか1個）無料券",issueStart:"2026-11-17",issueEnd:"2026-11-23",redeemStart:"2026-11-24",redeemEnd:"2026-11-30",cond:"お持ち帰り限定です。※沖縄地域のローソンは除きます。",imgFull:"kema/lawson_r1"},
+ {store:"lawson",type:"redeem",cat:"食品・麺",buy:"エースコック タテロング 飲み干す一杯 ごま贅沢担担麺",get:"エースコック スーパーカップ ミニもやしみそラーメン 無料券",issueStart:"2026-11-17",issueEnd:"2026-11-23",redeemStart:"2026-11-24",redeemEnd:"2026-11-30",cond:"お持ち帰り限定です。※ナチュラルローソンは除きます。",imgFull:"kema/lawson_acecook"},
+ {store:"famima",type:"redeem",cat:"お菓子",via:"receipt",buy:"明治 きのこの山ポケットパック ／ たけのこの里ポケットパック ／ ロカボナッツアーモンドポケットパック",get:"きのこの山 ／ たけのこの里（いずれか1つ）",issueStart:"2026-11-17",issueEnd:"2026-11-23",redeemStart:"2026-11-24",redeemEnd:"2026-11-30",cond:COND_RECEIPT_FAMIMA,imgFull:"kema/preview_famima_kinoko"},
+ {store:"famima",type:"redeem",cat:"お菓子",via:"receipt",buy:"不二家 モーニングマアム バニラ ／ ヨーグルト",get:"不二家 モーニングマアム バニラ ／ ヨーグルト（同じ2種のいずれか1個）",issueStart:"2026-11-17",issueEnd:"2026-11-23",redeemStart:"2026-11-24",redeemEnd:"2026-11-30",cond:COND_RECEIPT_FAMIMA,imgFull:"kema/preview_famima_morning"},
+ {store:"famima",type:"redeem",cat:"お菓子",via:"receipt",buy:"カンロ まるごとしぼった果物のど飴りんご小袋 ／ 健康のど飴小袋 ／ 金のミルクキャンディ小袋",get:"まるごとしぼった果物のど飴りんご小袋 ／ 健康のど飴小袋（いずれか1つ）",issueStart:"2026-11-17",issueEnd:"2026-11-23",redeemStart:"2026-11-24",redeemEnd:"2026-11-30",cond:COND_RECEIPT_FAMIMA,imgFull:"kema/preview_famima_nodoame"},
+ {store:"famima",type:"redeem",cat:"お菓子",via:"receipt",buy:"亀田 技のこだ割りたまり醤油だれ ／ すんごい香ばしい無限エビ ／ パウダー250%ハッピーターン",get:"パウダー250%ハッピーターン",issueStart:"2026-11-17",issueEnd:"2026-11-23",redeemStart:"2026-11-24",redeemEnd:"2026-11-30",cond:COND_RECEIPT_FAMIMA,imgFull:"kema/preview_famima_kameda"},
+ {store:"famima",type:"redeem",cat:"食品・麺",via:"receipt",buy:"ファミマル 純連監修 濃厚みそラーメン ／ ふくちゃんラーメン監修 コクとキレの豚骨ラーメン",get:"サッポロ一番 純連札幌濃厚辛味噌ミニ（お持ち帰り限定）",issueStart:"2026-11-17",issueEnd:"2026-11-23",redeemStart:"2026-11-24",redeemEnd:"2026-11-30",cond:COND_RECEIPT_FAMIMA,imgFull:"kema/preview_famima_junren"},
+ {store:"famima",type:"redeem",cat:"食品・麺",via:"receipt",buy:"ファミマル 6種の野菜旨辛味噌激辛 ／ あさりキムチチゲうどん ／ だしの旨み 鴨だしそば 大盛",get:"マルちゃん ワンタン しょうゆ味 ／ とんこつ（いずれか1個、※北海道のみワンタンスープカレーも対象）",issueStart:"2026-11-17",issueEnd:"2026-11-23",redeemStart:"2026-11-24",redeemEnd:"2026-11-30",cond:COND_RECEIPT_FAMIMA,imgFull:"kema/preview_famima_wantan"},
+ {store:"famima",type:"redeem",cat:"飲料",via:"receipt",buy:"サントリー 天然水 550ml",get:"ファミマル 伊右衛門 毎日すこやか濃い緑茶 600ml ／ 毎日すこやか濃いほうじ茶 600ml（いずれか1本）",issueStart:"2026-11-17",issueEnd:"2026-11-23",redeemStart:"2026-11-24",redeemEnd:"2026-11-30",cond:COND_RECEIPT_FAMIMA,imgFull:"kema/preview_famima_tennensui"},
+ {store:"famima",type:"redeem",cat:"飲料",via:"receipt",buy:"サントリー クラフトボス ブラック 500ml",get:"クラフトボス 甘くないイタリアーノ 500ml（※ホットは対象外）",issueStart:"2026-11-17",issueEnd:"2026-11-23",redeemStart:"2026-11-24",redeemEnd:"2026-11-30",cond:COND_RECEIPT_FAMIMA,imgFull:"kema/preview_famima_bossblack"},
+ {store:"famima",type:"redeem",cat:"飲料",via:"receipt",buy:"サントリー クラフトボス ラテ 500ml",get:"クラフトボス ミルクラテ 500ml（お持ち帰り限定、※ホットは対象外）",issueStart:"2026-11-17",issueEnd:"2026-11-23",redeemStart:"2026-11-24",redeemEnd:"2026-11-30",cond:COND_RECEIPT_FAMIMA,imgFull:"kema/preview_famima_bosslatte"},
+ {store:"famima",type:"redeem",cat:"飲料",via:"receipt",buy:"伊藤園 お〜いお茶 濃い茶 600ml ／ 緑茶 600ml",get:"伊藤園 お〜いお茶 濃い茶 600ml ／ 緑茶 600ml（同じ2種のいずれか1本、※ホット・冷凍飲料は対象外）",issueStart:"2026-11-17",issueEnd:"2026-11-23",redeemStart:"2026-11-24",redeemEnd:"2026-11-30",cond:COND_RECEIPT_FAMIMA,imgFull:"kema/preview_famima_ocha"},
+ {store:"famima",type:"redeem",cat:"お菓子",via:"receipt",buy:"ギンビス たべっ子水族館パウチ",get:"ギンビス たべっ子水族館パウチ（同じもの）",issueStart:"2026-11-17",issueEnd:"2026-11-23",redeemStart:"2026-11-24",redeemEnd:"2026-11-30",cond:COND_RECEIPT_FAMIMA,imgFull:"kema/preview_famima_tabekko"},
+ {store:"famima",type:"redeem",cat:"お菓子",via:"receipt",buy:"ロッテ コアラのマーチチョコ",get:"コアラのマーチ チョコ ／ いちご（いずれか1つ）",issueStart:"2026-11-17",issueEnd:"2026-11-23",redeemStart:"2026-11-24",redeemEnd:"2026-11-30",cond:COND_RECEIPT_FAMIMA,imgFull:"kema/preview_famima_koala"},
+ {store:"ministop",type:"redeem",cat:"飲料",buy:"キリン イミューズ ヨーグルトテイスト ／ オフ・ホワイト ヨーグルトテイスト（各500ml、いずれか1つ）",get:"キリン イミューズ ヨーグルトテイスト ／ オフ・ホワイト ヨーグルトテイスト（同じ2種のいずれか1つ）",issueStart:"2026-11-17",issueEnd:"2026-11-23",redeemStart:"2026-11-17",redeemEnd:"2026-11-30",imgFull:"kema/preview_ministop_imuse"},
+];
+
+function parseD(s){ var p=s.split("-"); return new Date(+p[0],+p[1]-1,+p[2]); }
+function todayLocal(){ var n=new Date(); return new Date(n.getFullYear(),n.getMonth(),n.getDate()); }
+function fmt(s){ var d=parseD(s); var w=["日","月","火","水","木","金","土"][d.getDay()]; return (d.getMonth()+1)+"/"+d.getDate()+"（"+w+"）"; }
+function fmtRange(a,b){ return fmt(a)+"〜"+fmt(b); }
+function daysBetween(a,b){ return Math.round((b-a)/86400000); }
+
+var TODAY = todayLocal();
+var state = {cat:"すべて", store:"すべて", q:""};
+
+function statusOf(it){
+  var issueS=parseD(it.issueStart), issueE=parseD(it.issueEnd), redS=parseD(it.redeemStart), redE=parseD(it.redeemEnd);
+  var issuing = TODAY>=issueS && TODAY<=issueE;
+  var redeeming = TODAY>=redS && TODAY<=redE;
+  var issueLeft = daysBetween(TODAY, issueE);
+  var redeemLeft = daysBetween(TODAY, redE);
+  return {issuing:issuing, redeeming:redeeming, issueLeft:issueLeft, redeemLeft:redeemLeft};
+}
+
+function badges(it){
+  var st=statusOf(it); var out=[];
+  out.push('<span class="pill cat">'+it.cat+'</span>');
+  if(it.via==="app") out.push('<span class="pill famipay">ファミペイで配信</span>');
+  else if(it.via==="receipt") out.push('<span class="pill receipt">レシート券</span>');
+  if(it.type==="issue"){
+    if(st.issuing && st.issueLeft<=3) out.push('<span class="pill warn">発券まもなく終了 ・ あと'+st.issueLeft+'日</span>');
+    else if(st.issuing) out.push('<span class="pill soon">発券中</span>');
+  } else {
+    if(st.redeeming && st.redeemLeft<=5) out.push('<span class="pill warn">引換まもなく終了 ・ あと'+st.redeemLeft+'日</span>');
+    else if(st.redeeming) out.push('<span class="pill redeeming">引換中</span>');
+  }
+  return out.join("");
+}
+
+function shortName(s){ var t=s.split("／")[0]; t=t.split("（")[0]; return t.trim(); }
+function cardHTML(it){
+  return '<article class="card" data-store="'+it.store+'" data-cat="'+it.cat+'">'
+    +'<div class="card-top">'+badges(it)+'</div>'
+    +(it.imgFull?'<img class="fullimg" src="assets/'+it.imgFull+'.png" alt="'+shortName(it.buy)+'のプライチ公式画像（買うものともらえるもの）" loading="lazy">':'')
+    +'<div class="flow"><div class="flow-box"><label>買うもの</label>'+(it.imgB?'<img class="pimg" src="assets/products/'+it.imgB+'.jpg" alt="'+shortName(it.buy)+'の商品画像" loading="lazy">':'')+'<div>'+it.buy+'</div></div><div class="arrow" aria-hidden="true">→</div><div class="flow-box"><label>無料でもらえるもの</label>'+(it.imgG?'<img class="pimg" src="assets/products/'+it.imgG+'.jpg" alt="'+shortName(it.get)+'の商品画像" loading="lazy">':'')+'<div>'+it.get+'</div></div></div>'
+    +'<div class="dates"><span><b>発券</b>'+fmtRange(it.issueStart,it.issueEnd)+'</span><span><b>引換</b>'+fmtRange(it.redeemStart,it.redeemEnd)+'</span></div>'
+    +(it.cond?'<div class="cond">'+it.cond+'</div>':'')
+    +(it.priceNote?'<div class="note">'+it.priceNote+'</div>':'')
+    +'</article>';
+}
+
+function renderSection(type, containerId){
+  var byStore={}; var order=["seven","lawson","famima","ministop"];
+  DATA.filter(function(d){return d.type===type;}).forEach(function(d){ (byStore[d.store]=byStore[d.store]||[]).push(d); });
+  var html="";
+  order.forEach(function(k){
+    if(!byStore[k]) return;
+    var s=STORES[k];
+    html+='<div class="store-block" data-store-block="'+k+'"><div class="store-head"><span class="store-dot" style="background:'+s.color+'"></span><h3>'+s.name+'</h3><span class="cnt">'+byStore[k].length+'組</span><a href="'+s.url+'" target="_blank" rel="noopener">出典を見る</a></div>'
+      +(k==="famima"?'<p class="store-note">ファミマは受け取り方が2種類あります。<b>「レシート券」</b>はレシートに印字され、ファミペイは不要です。<b>「ファミペイで配信」</b>は会計時にアプリのバーコード提示が必要で、クーポンがアプリに届きます（支払い方法は自由で、ファミペイ払いでなくても対象です）。</p>':'')
+      +'<div class="cards">'+byStore[k].map(cardHTML).join("")+'</div></div>';
+  });
+  document.getElementById(containerId).innerHTML=html;
+}
+
+function applyFilters(){
+  var visibleIssue=0, visibleRedeem=0;
+  document.querySelectorAll(".card").forEach(function(card){
+    var store=card.getAttribute("data-store"), cat=card.getAttribute("data-cat");
+    var text=card.textContent.toLowerCase();
+    var okStore = state.store==="すべて" || STORES[store].name===state.store || store===state.store;
+    // store filter uses key
+    if(state.store!=="すべて" && store!==state.store) okStore=false; else if(state.store==="すべて") okStore=true;
+    var okCat = state.cat==="すべて" || cat===state.cat;
+    var okQ = !state.q || text.indexOf(state.q.toLowerCase())!==-1;
+    var show = okStore && okCat && okQ;
+    card.style.display = show ? "" : "none";
+    if(show){ var sec=card.closest("section"); if(sec && sec.id==="sec-issue") visibleIssue++; if(sec && sec.id==="sec-redeem") visibleRedeem++; }
+  });
+  // hide empty store blocks
+  document.querySelectorAll("[data-store-block]").forEach(function(b){
+    var any=false; b.querySelectorAll(".card").forEach(function(c){ if(c.style.display!=="none") any=true; });
+    b.style.display = any ? "" : "none";
+  });
+  document.getElementById("issueEmpty").classList.toggle("show", visibleIssue===0);
+  document.getElementById("redeemEmpty").classList.toggle("show", visibleRedeem===0);
+  document.getElementById("countLine").textContent = "表示中 "+(visibleIssue+visibleRedeem)+"組（発券 "+visibleIssue+" ／ 引換 "+visibleRedeem+"）";
+  // スマホ用「絞り込み」ボタンに、いま選んでいる条件を表示する
+  var storeLabels={seven:"セブン",lawson:"ローソン",famima:"ファミマ",ministop:"ミニストップ"};
+  var parts=[];
+  if(state.cat!=="すべて") parts.push(state.cat);
+  if(state.store!=="すべて") parts.push(storeLabels[state.store]||state.store);
+  var activeEl=document.getElementById("filterActive");
+  var toggleEl=document.getElementById("filterToggle");
+  if(activeEl) activeEl.textContent = parts.length ? "："+parts.join("・") : "";
+  if(toggleEl) toggleEl.classList.toggle("has-active", parts.length>0);
+}
+
+function buildFilters(){
+  var catWrap=document.getElementById("catFilters");
+  CATS.forEach(function(c){
+    var b=document.createElement("button"); b.className="chip"; b.textContent=c; b.setAttribute("aria-pressed", c==="すべて"?"true":"false");
+    b.addEventListener("click",function(){ state.cat=c; catWrap.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed","false")}); b.setAttribute("aria-pressed","true"); applyFilters(); });
+    catWrap.appendChild(b);
+  });
+  var storeWrap=document.getElementById("storeFilters");
+  var list=[["すべて","すべて"],["seven","セブン"],["lawson","ローソン"],["famima","ファミマ"],["ministop","ミニストップ"]];
+  list.forEach(function(pair){
+    var b=document.createElement("button"); b.className="chip"; b.textContent=pair[1]; b.setAttribute("aria-pressed", pair[0]==="すべて"?"true":"false");
+    b.addEventListener("click",function(){ state.store=pair[0]; storeWrap.querySelectorAll(".chip").forEach(function(x){x.setAttribute("aria-pressed","false")}); b.setAttribute("aria-pressed","true"); applyFilters(); });
+    storeWrap.appendChild(b);
+  });
+  document.getElementById("search").addEventListener("input",function(e){ state.q=e.target.value.trim(); applyFilters(); });
+  var bar=document.getElementById("filterbar");
+  var toggle=document.getElementById("filterToggle");
+  if(bar && toggle){
+    toggle.addEventListener("click",function(){
+      var open=bar.classList.toggle("is-open");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+}
+
+function initStats(){
+  var issue=DATA.filter(function(d){return d.type==="issue";});
+  var redeem=DATA.filter(function(d){return d.type==="redeem";});
+  var issuingNow=issue.filter(function(d){return statusOf(d).issuing;}).length;
+  var redeemingNow=DATA.filter(function(d){return statusOf(d).redeeming;}).length;
+  var hasRedemptionToday = redeemingNow>0;
+  var soonIssue=issue.filter(function(d){ var s=statusOf(d); return s.issuing && s.issueLeft<=3;}).length;
+  document.getElementById("stats").innerHTML =
+    '<div class="stat"><b>'+issue.length+'組</b><span>今週の発券分（セブン6／ローソン3／ファミマ3＋ファミペイ2／ミニストップ4）</span></div>'
+   +'<div class="stat"><b>'+redeem.length+'組</b><span>発券終了・引換中（4店）</span></div>'
+   +'<div class="stat"><b>'+(hasRedemptionToday?redeemingNow+"組":"0組")+'</b><span>今日引き換えられるもの</span></div>'
+   +'<div class="stat"><b>'+soonIssue+'組</b><span>発券終了が近いもの</span></div>';
+  document.getElementById("issueCount").textContent = issue.length+"組 ・ 発券中 "+issuingNow+"組";
+  document.getElementById("redeemCount").textContent = redeem.length+"組 ・ 4店分";
+  var banner=document.getElementById("todayBanner");
+  if(hasRedemptionToday){
+    banner.className="today-banner show redeem";
+    banner.textContent="🎫 今日は引換できる日です ― 前週分を中心に "+redeemingNow+"組 が引換期間中です。レシートの期限を見てからお店へ。";
+  } else if(issuingNow>0){
+    banner.className="today-banner show issue";
+    banner.textContent="🛒 今日は発券中です ― 対象商品を買うと無料クーポンが出ます。引換は来週からです。";
+  }
+}
+
+renderSection("issue","issueList");
+renderSection("redeem","redeemList");
+buildFilters();
+initStats();
+applyFilters();
+</script>
+</body>
+</html>
